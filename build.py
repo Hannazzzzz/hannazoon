@@ -485,6 +485,7 @@ def build():
 <h1 class="sr-only">{e(title)}</h1>
 {mosaics}
 </main>
+<img src="https://hannazoon.goatcounter.com/count?p=/" alt="" width="1" height="1" style="position:absolute;left:0;bottom:0;opacity:0">
 </body>
 </html>
 """
