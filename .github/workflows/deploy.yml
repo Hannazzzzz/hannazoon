@@ -22,11 +22,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Build index.html from site.gmi
+      - name: Build the homepage and the effects lab
         run: |
           python3 build.py
-          mkdir _site
+          python3 lab.py A
+          mkdir -p _site/lab
           cp index.html _site/
+          cp effects-lab.html _site/lab/index.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
