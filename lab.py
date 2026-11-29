@@ -707,6 +707,7 @@ function setMotion(v) {
 mb.addEventListener("click", () => setMotion(!motion));
 setMotion(motion);
 </script>
+<img src="https://hannazoon.goatcounter.com/count?p=/lab/" alt="" width="1" height="1" style="position:absolute;left:0;bottom:0;opacity:0">
 </body>
 </html>
 """
