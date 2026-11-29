@@ -386,29 +386,24 @@ panel(14, "Swirl", "Hover: a small whirlpool turns around the pointer. Press and
 // ---- Inspired by The Way of Code (Rick Rubin, with Anthropic and Claude) ----
 
 // 15 Breathing (chapter 52)
-panel(15, "Breathing", "Runs by itself: the background breathes in and out from the centre. Hover: the breath takes on colour around the pointer. Press and hold: deep breaths ripple out in colour for as long as you hold. Inspired by The Way of Code, chapter 52.", P => {
+panel(15, "Breathing", "Hover: the background starts to breathe in and out from the centre, with colour around the pointer. Press and hold: deep breaths ripple out in colour for as long as you hold. Inspired by The Way of Code, chapter 52.", P => {
   const RAMP = [" ", ".", ":", "+"], cr = D.rows / 2, cc = D.cols / 2;
   const bg = P.all.filter(x => x.k === "f");
   bg.forEach(x => { x.h = hash(x.r, x.c); x.d = dist(x, {r: cr, c: cc}); });
-  let hp = null, pp = null, held = false, lastPulse = 0; const deep = [];
-  always(P, now => {
-    if (held && now - lastPulse > 380) { deep.push({...pp, t: now}); lastPulse = now; }
+  let lastPulse = 0; const deep = [];
+  ctl(P, (now, S) => {
+    if (S.held && now - lastPulse > 380) { deep.push({...S.pp, t: now}); lastPulse = now; }
     while (deep.length && now - deep[0].t > 2600) deep.shift();
+    const e = Math.max(S.hov, S.amp);                       // how much of the background breathes: it fades in and out
     bg.forEach(x => {
-      let v = 0.45 + 0.4 * Math.sin(now / 1400 - x.d * 0.12), k = "f";
-      if (hp && dist(x, hp) < 6) k = "q" + (Math.floor(x.d * .3 + now / 700) % 8);
+      let v = 0.45 + 0.4 * Math.sin(now / 1400 - x.d * 0.12), k = "f", ring = false;
+      if (S.hp && dist(x, S.hp) < 6) k = "q" + (Math.floor(x.d * .3 + now / 700) % 8);
       for (const g of deep) { const a = now - g.t, off = Math.abs(dist(x, g) - a * .014);
-        if (off < 3) { v += (1 - a / 2600) * .9 * (1 - off / 3); k = col(dist(x, g) / 3); } }
+        if (off < 3) { v += (1 - a / 2600) * .9 * (1 - off / 3); k = col(dist(x, g) / 3); ring = true; } }
+      if (!ring && x.h >= e) return set(x, x.ch, x.k);
       const i = Math.floor(Math.min(3.99, Math.max(0, v * 3.2 + (x.h - .5) * 1.4)));
-      set(x, RAMP[i], k); }); });
-  const pre = P.pre;
-  pre.addEventListener("pointermove", e => { if (!motion) return; const p = P.pos(e);
-    if (e.pointerType !== "touch") hp = p; if (held) pp = p; });
-  pre.addEventListener("pointerleave", () => { hp = null; });
-  pre.addEventListener("pointerdown", e => { if (!motion) return; held = true; pp = P.pos(e); lastPulse = 0;
-    try { pre.setPointerCapture(e.pointerId); } catch (err) {} });
-  ["pointerup", "pointercancel", "lostpointercapture"].forEach(ev => pre.addEventListener(ev, () => { held = false; }));
-  pre.addEventListener("contextmenu", e => e.preventDefault());
+      set(x, RAMP[i], k); });
+    return deep.length > 0; }, () => { deep.length = 0; });
 });
 
 // 16 Water around stones (chapter 8)
@@ -614,20 +609,24 @@ panel(24, "Patience", "Hover: the letter hops gently. Press and hold: it jumps o
   let s = null, n = 0, fade = 0, dir = 1, nextHop = 0;   // s: the letter in flight
   const stamp = (ox, oy, fn) => P.letter.forEach(x => { const r = x.r + oy, c = x.c + ox;
     if (r >= 0 && c >= 0 && r < D.rows && c < D.cols) fn(r * D.cols + c, x); });
-  const launch = big => { dir = -dir; s = big ? {big, x: 0, y: 0, vx: dir * (0.6 + Math.random() * 0.2), vy: -(0.9 + Math.random() * 0.3), f: 0, last: null}
-    : {big, x: 0, y: 0, vx: 0, vy: -.4, f: 0, last: null}; };
+  // Every jump is different: direction, speed, height, bounciness and, after the first, where it starts from.
+  const R = (a, b) => a + Math.random() * (b - a);
+  const launch = (big, first) => { dir = Math.random() < .35 ? dir : -dir;
+    s = big ? {big, x: first ? 0 : Math.round(R(-12, 12)), y: first ? 0 : Math.round(R(-6, 0)), vx: dir * R(.3, 1.1), vy: -R(.4, 1.5),
+      g: R(.035, .065), bounce: R(.6, .85), f: 0, last: null}
+    : {big, x: 0, y: 0, vx: 0, vy: -.4, g: .04, bounce: .45, f: 0, last: null}; };
   ctl(P, (now, S) => {
-    if (S.held && !(s && s.big)) { fade = 0; launch(true); }
+    if (S.held && !(s && s.big)) { fade = 0; launch(true, true); }
     if (!S.held && s && s.big) { s = null; fade = 1; }                 // let go: the letter is home, the trail fades
     if (!s && !S.held && S.hp && now > nextHop) launch(false);
     if (s) { s.f++;
       if (s.big && s.last && s.f % 3 === 0) { n++; const k = col(n);   // leave a copy: coloured outline, hollow inside
         stamp(s.last[0], s.last[1], (i, x) => trail[i] = x.edge ? {ch: x.ch, k} : {ch: " ", k: "f"}); }
-      s.vy += s.big ? .05 : .04; s.x += s.vx; s.y += s.vy;
+      s.vy += s.g; s.x += s.vx; s.y += s.vy;
       const floor = s.big ? D.rows - 1 - bottom : 0;
-      if (s.y > floor) { s.y = floor; s.vy = -s.vy * (s.big ? .75 : .45);
+      if (s.y > floor) { s.y = floor; s.vy = -s.vy * s.bounce;
         if (!s.big && Math.abs(s.vy) < .1) { s = null; nextHop = now + 400; } }
-      if (s && s.big && Math.abs(s.x) > D.cols + 2) launch(true);       // gone: the next one jumps out
+      if (s && s.big && Math.abs(s.x) > D.cols + 2) launch(true, false);  // gone: the next one jumps out
       if (s) s.last = [Math.round(s.x), Math.round(s.y)]; }
     fade = Math.max(0, fade - .025);
     const away = s && s.big;
@@ -667,12 +666,12 @@ panel(25, "Confetti", "Hover: a small spray of confetti from the pointer. Press 
 });
 
 // 26 3D
-panel(26, "3D", "Hover: the letter tilts towards the pointer. Press and hold: it pops out of the page and keeps turning in 3D; let go and it turns back and settles.", P => {
+panel(26, "3D", "Hover: the letter tilts towards the pointer. Press and hold: it pops out of the page and keeps turning in 3D, with rainbow sides; let go and it turns back and settles.", P => {
   const W = D.charW, cr = D.rows / 2, cc = D.cols / 2, DEPTH = 2, F = 45;
   const pts = [];                                   // the letter as a solid block: front, sides and back
   P.letter.forEach(x => { for (let sy = 0; sy < 2; sy++) for (let sx = 0; sx < 2; sx++)
     for (let z = -DEPTH; z <= DEPTH; z += 0.5) pts.push({X: (x.c + .25 + sx * .5 - cc) * W, Y: x.r + .25 + sy * .5 - cr, Z: z,
-      ch: x.ch, face: Math.abs(z) === DEPTH}); });
+      ch: x.ch, face: Math.abs(z) === DEPTH, li: Math.round((z + DEPTH) * 2)}); });
   const zb = new Float32Array(D.rows * D.cols), hit = P.all.map(() => null);
   let pop = 0, spin = 0, tx = 0, ty = 0;
   ctl(P, (now, S) => {
@@ -692,7 +691,7 @@ panel(26, "3D", "Hover: the letter tilts towards the pointer. Press and hold: it
       const r = Math.floor(cr + y * k), c = Math.floor(cc + x * k / W);
       if (r < 0 || c < 0 || r >= D.rows || c >= D.cols) continue;
       const i = r * D.cols + c; if (z < zb[i]) { zb[i] = z; hit[i] = q; } }
-    P.all.forEach((x, i) => hit[i] ? set(x, hit[i].ch, hit[i].face ? "i" : "m") : set(x, ". "[(x.r + x.c) % 2], "f"));
+    P.all.forEach((x, i) => hit[i] ? set(x, hit[i].ch, hit[i].face ? "i" : pop > .15 ? col(hit[i].li) : "m") : set(x, ". "[(x.r + x.c) % 2], "f"));
     if (!S.held && !S.hp && pop === 0 && Math.abs(spin) < 0.01 && Math.abs(tx) + Math.abs(ty) < 0.005) { spin = tx = ty = 0; return false; }
     return true; }, () => { pop = spin = tx = ty = 0; });
 });
