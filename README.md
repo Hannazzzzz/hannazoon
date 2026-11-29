@@ -45,11 +45,22 @@ It could have been one hand-written `index.html`. It's two small files instead, 
 - Every decorative character is `aria-hidden`. Screen readers hear one heading, "Hanna Zoon", and then the links.
 - The links are real `<a>` elements sitting in the grid, in classic blue, turning purple once visited, with a visible focus outline.
 - No sideways scrolling, a minimum text size, and support for Windows high-contrast mode.
-- Nothing moves, so there's nothing to switch off for people who prefer reduced motion.
+- Nothing moves on the homepage, so there's nothing to switch off for people who prefer reduced motion.
+- The effects lab has an Animations on/off button, and starts with animations off when the device asks for reduced motion.
+
+## Effects lab
+
+[hannazoon.com/lab](https://hannazoon.com/lab/) is a sketchbook of effects for the characters on the homepage, each tried on a single letter. Hover for a small effect; press and hold for a bigger one, which fades away when you let go. There's confetti, a letter that turns in 3D, and a 90s phone keypad you can play by typing.
+
+The homepage stays free of JavaScript; the lab is the only page that uses it.
+
+Effects 15 to 23 are inspired by Rick Rubin's [The Way of Code](https://www.thewayofcode.com/). Thank you to him for the inspiration.
+
+**Make your own:** the lab is built by [`lab.py`](lab.py). Copy a `panel(...)` block, give it a new number, change a few values, add the number to the `SHOW` list, and run `python3 lab.py A` (any letter works). Then open `effects-lab.html` in a browser.
 
 ## How to update the site
 
-All content changes happen in `site.gmi`. After every commit to `main`, the [deploy workflow](.github/workflows/deploy.yml) runs `python3 build.py` and publishes the new page, usually within a minute or two.
+All content changes happen in `site.gmi`. After every commit to `main`, the [deploy workflow](.github/workflows/deploy.yml) runs `python3 build.py` and `python3 lab.py A` and publishes the homepage and the lab, usually within a minute or two.
 
 ### On github.com (easiest, works from a phone)
 
@@ -98,11 +109,14 @@ A ` ```mosaic ` block sets the characters: `fill` (the letters, used in turn), `
 
 - `site.gmi`: the content
 - `build.py`: turns it into `index.html` (generated, so not kept in the repository)
+- `lab.py`: builds the effects lab, `effects-lab.html`, published at `/lab/` (also generated)
 - `.github/workflows/deploy.yml`: builds and publishes on every push
 - `LICENSE`: the MIT licence for the code
 
 ## Licence
 
 The code is under the [MIT licence](LICENSE): use, change and share it freely, keeping the copyright notice. The name and words on the site are Hanna Zoon's.
+
+The lab's effects 15 to 23 are original code written for the character grid, inspired by the themes of *The Way of Code*. No code or words are copied from it: its concept and words are © Rick Rubin, and its website and art © Anthropic.
 
 Made by Hanna Zoon with Claude.
