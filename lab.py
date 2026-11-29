@@ -41,7 +41,7 @@ PAGE = r"""<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hover effects lab</title>
+<title>Effects lab</title>
 <style>
 body{margin:0;background:#fff;color:#111;font-family:"Times New Roman",Times,serif}
 header{max-width:72rem;margin:0 auto;padding:2rem 1.25rem 0}
