@@ -86,7 +86,7 @@ function hydrate(pre) {
     if (!deco) { for (const ch of text) row.push({r: grid.length, c: row.length, ch, k: "", el: null}); continue; }
     node.className = "fx-run"; node.textContent = "";
     for (const ch of text) { const el = document.createElement("span"); el.className = k; el.textContent = ch;
-      node.appendChild(el); row.push({r: grid.length, c: row.length, ch, k, el, cc: ch, ck: k}); }
+      node.appendChild(el); row.push({r: grid.length, c: row.length, ch, k, el, cc: ch, ck: k, hue: Math.random() * 8}); }
   }
   grid.push(row);
   const rows = grid.length, cols = Math.max(...grid.map(r => r.length));
@@ -187,8 +187,8 @@ const EFFECTS = {
       typed = clamp(typed + (S.held ? .025 : -.03));
       const n = Math.floor(typed * L), sh = Math.floor(now / 250);
       b.cells.forEach((x, i) => {
-        if (S.hp && !S.held && dist(x, S.hp) < rad) paint(x, HID[(i + sh) % HID.length], col(i));
-        else if (i < n) paint(x, word[i % word.length], col(i / word.length + now / 300)); });
+        if (S.hp && !S.held && dist(x, S.hp) < rad) paint(x, HID[(i + sh) % HID.length], col(x.hue + sh));
+        else if (i < n) paint(x, word[i % word.length], col(x.hue + now / 300)); });
       return typed > 0; };
   },
 
@@ -210,9 +210,9 @@ const EFFECTS = {
         if (x.sag && p === 0) {
           const turn = x.sag * ((x.c % 2 ? 25 : -25) + Math.sin(now / 150 + x.c) * 10);
           move(x, `translateY(${(x.sag * .75).toFixed(2)}em) rotate(${turn.toFixed(0)}deg)`);
-          if (x.sag > .3) paint(x, x.ch, col(x.c)); }
+          if (x.sag > .3) paint(x, x.ch, col(x.hue)); }
         if (p > 0) { let q = clamp((p - x.delay) / (1 - x.delay)); q = q * q;
-          paint(m.at(Math.round(x.r + (x.dest - x.r) * q), x.c), x.ch, col(x.c + now / 200)); } });
+          paint(m.at(Math.round(x.r + (x.dest - x.r) * q), x.c), x.ch, col(x.hue + now / 200)); } });
       return busy; };
   },
 
@@ -269,14 +269,15 @@ const EFFECTS = {
       return parts.length > 0; };
   },
 
-  // 26 3D: the letter turns around its own centre. Its sides are coloured, so a hover tilt shows a glimpse of them
+  // 26 3D: the letter turns around its own centre and keeps its size. Its sides are in mixed colours,
+  // so a hover tilt shows a glimpse of them
   O(b, m) {
     const W = CW, cr = (b.r0 + b.r1) / 2, cc = (b.c0 + b.c1) / 2, hr = (b.r1 - b.r0) / 2, hc = (b.c1 - b.c0) / 2;
     const DEPTH = Math.max(1, Math.round(4 * b.sc) / 2), F = 45 * Math.max(b.sc, .5);
     const pts = [];                                                  // the letter as a solid block: front, sides and back
     b.cells.forEach(x => { for (let sy = 0; sy < 2; sy++) for (let sx = 0; sx < 2; sx++)
       for (let z = -DEPTH; z <= DEPTH; z += 0.5) pts.push({X: (x.c + .25 + sx * .5 - cc) * W, Y: x.r + .25 + sy * .5 - cr, Z: z,
-        ch: x.ch, face: Math.abs(z) === DEPTH, li: Math.round((z + DEPTH) * 2)}); });
+        ch: x.ch, face: Math.abs(z) === DEPTH, k: rc()}); });
     const zb = new Map(), hit = new Map();
     let pop = 0, spin = 0, tx = 0, ty = 0;
     return (now, S) => {
@@ -288,17 +289,17 @@ const EFFECTS = {
       tx += ((S.hp && !S.held ? -(clamp((S.hp.r - cr) / hr / 2 + .5) * 2 - 1) : 0) * .4 - tx) * .1;
       if (!S.held && !S.hp && pop === 0 && Math.abs(spin) < 0.01 && Math.abs(tx) + Math.abs(ty) < 0.005) { spin = tx = ty = 0; return false; }
       const AY = spin + ty, AX = wob + tx;
-      const s = 1 + 0.18 * Math.sin(pop * Math.PI / 2), cy = Math.cos(AY), sy = Math.sin(AY), cx = Math.cos(AX), sx = Math.sin(AX);
+      const cy = Math.cos(AY), sy = Math.sin(AY), cx = Math.cos(AX), sx = Math.sin(AX);
       zb.clear(); hit.clear();
       for (const q of pts) {
         let x = q.X * cy + q.Z * sy, z = -q.X * sy + q.Z * cy;                  // turn around the vertical axis
         const y = q.Y * cx - z * sx; z = q.Y * sx + z * cx;                      // tilt
-        const k = s * F / (F + z - pop * 6 * Math.max(b.sc, .5));               // perspective, nearer when popped out
+        const k = (F - DEPTH) / (F + z);                                         // perspective; the front face keeps its size
         const r = Math.floor(cr + y * k), c = Math.floor(cc + x * k / W);
         if (r < 0 || c < 0 || r > m.maxRow || c >= m.cols) continue;
         const i = r * m.cols + c; if (!zb.has(i) || z < zb.get(i)) { zb.set(i, z); hit.set(i, q); } }
       b.cells.forEach(x => paint(x, tex(x), "f")); b.shadow.forEach(x => paint(x, tex(x), "f"));
-      for (const [i, q] of hit) paint(m.at(Math.floor(i / m.cols), i % m.cols), q.ch, q.face ? "i" : col(q.li));
+      for (const [i, q] of hit) paint(m.at(Math.floor(i / m.cols), i % m.cols), q.ch, q.face ? "i" : q.k);
       return true; };
   },
 };
