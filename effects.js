@@ -269,7 +269,7 @@ const EFFECTS = {
       return parts.length > 0; };
   },
 
-  // 26 3D: the letter turns around its own centre
+  // 26 3D: the letter turns around its own centre. Its sides are coloured, so a hover tilt shows a glimpse of them
   O(b, m) {
     const W = CW, cr = (b.r0 + b.r1) / 2, cc = (b.c0 + b.c1) / 2, hr = (b.r1 - b.r0) / 2, hc = (b.c1 - b.c0) / 2;
     const DEPTH = Math.max(1, Math.round(4 * b.sc) / 2), F = 45 * Math.max(b.sc, .5);
@@ -284,8 +284,8 @@ const EFFECTS = {
       if (S.held) spin += 0.025 * pop;
       else spin = Math.atan2(Math.sin(spin), Math.cos(spin)) * 0.9;            // turn back to face the front
       const wob = Math.sin(now / 900) * 0.45 * pop;
-      ty += ((S.hp && !S.held ? clamp((S.hp.c - cc) / hc / 2 + .5) * 2 - 1 : 0) * .4 - ty) * .1;
-      tx += ((S.hp && !S.held ? -(clamp((S.hp.r - cr) / hr / 2 + .5) * 2 - 1) : 0) * .3 - tx) * .1;
+      ty += ((S.hp && !S.held ? clamp((S.hp.c - cc) / hc / 2 + .5) * 2 - 1 : 0) * .55 - ty) * .1;
+      tx += ((S.hp && !S.held ? -(clamp((S.hp.r - cr) / hr / 2 + .5) * 2 - 1) : 0) * .4 - tx) * .1;
       if (!S.held && !S.hp && pop === 0 && Math.abs(spin) < 0.01 && Math.abs(tx) + Math.abs(ty) < 0.005) { spin = tx = ty = 0; return false; }
       const AY = spin + ty, AX = wob + tx;
       const s = 1 + 0.18 * Math.sin(pop * Math.PI / 2), cy = Math.cos(AY), sy = Math.sin(AY), cx = Math.cos(AX), sx = Math.sin(AX);
@@ -298,7 +298,7 @@ const EFFECTS = {
         if (r < 0 || c < 0 || r > m.maxRow || c >= m.cols) continue;
         const i = r * m.cols + c; if (!zb.has(i) || z < zb.get(i)) { zb.set(i, z); hit.set(i, q); } }
       b.cells.forEach(x => paint(x, tex(x), "f")); b.shadow.forEach(x => paint(x, tex(x), "f"));
-      for (const [i, q] of hit) paint(m.at(Math.floor(i / m.cols), i % m.cols), q.ch, q.face ? "i" : pop > .15 ? col(q.li) : "m");
+      for (const [i, q] of hit) paint(m.at(Math.floor(i / m.cols), i % m.cols), q.ch, q.face ? "i" : col(q.li));
       return true; };
   },
 };
