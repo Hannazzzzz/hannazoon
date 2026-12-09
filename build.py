@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build index.html from site.gmi.
+"""Build index.html from site.gmi (and effects.js, the optional effects).
 
 Usage:  python3 build.py            (reads site.gmi, writes index.html)
 
@@ -242,8 +242,11 @@ def fit_word(lines, cols, avail_rows, stretch):
     return laid, W, H, sx, sy
 
 
-def coverage_grid(lines, cols, rows, pad, vis_rows, stretch, avail_rows=None, top=None):
+def coverage_grid(lines, cols, rows, pad, vis_rows, stretch, avail_rows=None, top=None, boxes=None):
     """1.0 where a cell's centre falls inside a letter, else 0.0.
+
+    If a list is passed as boxes, each letter's box is added to it as
+    (letter, first row, row after last, first column, column after last).
 
     Cap height is snapped to whole rows and stroke weights to whole characters,
     so stems and bars are equally thick everywhere and corners stay square."""
@@ -259,6 +262,10 @@ def coverage_grid(lines, cols, rows, pad, vis_rows, stretch, avail_rows=None, to
 
     # Each letter starts on a whole column, so repeated letters are identical.
     starts = [[(round(x0 + ((W - wd) / 2 + gx0) * sx), g) for gx0, g in items] for items, wd in laid]
+    if boxes is not None:
+        for li, line in enumerate(lines):
+            for ch, (col, g) in zip(line.replace(" ", ""), starts[li]):
+                boxes.append((ch, y0 + li * pitch, y0 + li * pitch + sy, col, col + math.ceil(g[0] * sx)))
 
     def lit(cx, cy):                                         # cell centre, in cells
         li, ry = divmod(cy - y0, pitch)
@@ -342,7 +349,8 @@ def mosaic(text, blocks, cfg, cls, cols, amin, amax, stacked, stretch):
     word_h = H * sy
     total = word_h + (CONTENT_GAP + n_content if crow else 0)
     top = (rows - total) / 2
-    grid = coverage_grid(lines, cols, rows, pad, vis_rows, stretch, avail, top)
+    boxes = []
+    grid = coverage_grid(lines, cols, rows, pad, vis_rows, stretch, avail, top, boxes)
     lit = [[cov >= 0.5 for cov in row] for row in grid]
 
     # Content overlay: cell -> (group key, character)
@@ -396,7 +404,8 @@ def mosaic(text, blocks, cfg, cls, cols, amin, amax, stacked, stretch):
             else:
                 html_row.append(f'<span class="{key[1]}">{e(txt)}</span>')
         out.append("".join(html_row))
-    return (f'<pre class="mosaic {cls}" style="--cols:{cols};--rows:{rows}">'
+    letters = ";".join(f"{b[0]},{b[1]},{b[2]},{b[3]},{b[4]}" for b in boxes)
+    return (f'<pre class="mosaic {cls}" style="--cols:{cols};--rows:{rows}" data-letters="{e(letters, quote=True)}">'
             + "\n".join(out) + "</pre>")
 
 
@@ -463,6 +472,16 @@ a{color:#0000ee;text-underline-offset:.15em}a:visited{color:#551a8b}a:active{col
 a:focus-visible{outline:2px solid #0000ee;outline-offset:2px}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 @media (forced-colors:active){.i,.m,.f,.t,.h{color:CanvasText}a{color:LinkText}}
+/* Effects (effects.js): confetti colours, moving letters, the speaker button. Links stay on top. */
+.c0{color:#e6194b}.c1{color:#f58231}.c2{color:#e0b000}.c3{color:#3cb44b}.c4{color:#4363d8}.c5{color:#911eb4}.c6{color:#f032e6}.c7{color:#00a5c8}
+.c0,.c1,.c2,.c3,.c4,.c5,.c6,.c7{font-weight:700}
+.mosaic a{position:relative;z-index:1}
+.fx-run{-webkit-touch-callout:none}.fx-run .mv{display:inline-block}
+.sound{position:fixed;top:.75rem;right:.75rem;z-index:2;display:flex;align-items:center;justify-content:center;width:2.6rem;height:2.6rem;padding:0;background:#fff;color:#111;border:1px solid #111;border-radius:0;cursor:pointer}
+.sound svg{width:1.4rem;height:1.4rem}
+.sound[aria-pressed="true"]{background:#111;color:#fff}
+.sound:focus-visible{outline:2px solid #0000ee;outline-offset:2px}
+@media (forced-colors:active){.sound{border-color:ButtonText}}
 """
 
 
@@ -470,6 +489,7 @@ def build():
     title, cfg, blocks = parse((HERE / "site.gmi").read_text(encoding="utf-8"))
     desc = next((b[1] for b in blocks if b[0] == "p"), title)
     mosaics = "\n".join(mosaic(title, blocks, cfg, *v) for v in VARIANTS)
+    script = (HERE / "effects.js").read_text(encoding="utf-8").replace("</", "<\\/")
     e = html.escape
     page = f"""<!DOCTYPE html>
 <html lang="en-GB">
@@ -486,6 +506,7 @@ def build():
 {mosaics}
 </main>
 <img src="https://hannazoon.goatcounter.com/count?p=/" alt="" width="1" height="1" style="position:absolute;left:0;bottom:0;opacity:0">
+<script>{script}</script>
 </body>
 </html>
 """
