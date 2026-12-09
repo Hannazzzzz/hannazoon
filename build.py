@@ -289,7 +289,8 @@ def coverage_grid(lines, cols, rows, pad, vis_rows, stretch, avail_rows=None, to
     return grid
 
 
-CONTENT_GAP = 3   # rows between the word and the content below it
+CONTENT_GAP = 3   # rows between the word and the content below it, when centring the page
+CONTENT_DROP = 2  # extra rows the content sits further down, without moving the word
 ITEM_GAP = 3      # texture characters between links on a row
 
 
@@ -355,7 +356,7 @@ def mosaic(text, blocks, cfg, cls, cols, amin, amax, stacked, stretch):
 
     # Content overlay: cell -> (group key, character)
     overlay = {}
-    r0 = math.ceil(top + word_h + CONTENT_GAP)
+    r0 = math.ceil(top + word_h + CONTENT_GAP) + CONTENT_DROP
     for n, segs in enumerate(crow):
         r = r0 + n * 2
         width = sum(len(t) + 2 for _, t, _ in segs) + ITEM_GAP * (len(segs) - 1)
