@@ -34,7 +34,7 @@ It could have been one hand-written `index.html`. It's two small files instead, 
 
 **The letters can't be typed, they have to be computed.** [`build.py`](build.py) draws every capital from geometric shapes (rectangles, circles and parallelograms) and checks, character by character, whether that cell's centre falls inside a letter. Stroke widths are snapped to whole characters: stems are 3 characters wide, bars 2 rows tall, and every diagonal exactly 3 characters on every row. So every corner is square, every O is symmetrical and repeated letters are identical. The letters are then filled with `HANNAZOON` on repeat, with a `/` drop shadow on a dotted background.
 
-**It fits any screen without JavaScript.** The build writes four versions of the mosaic (tall phone, portrait, landscape and ultrawide), and plain CSS shows the one that matches the screen's shape.
+**It fits any screen without JavaScript.** The build writes four versions of the mosaic (tall phone, portrait, landscape and ultrawide), and plain CSS shows the one that matches the screen's shape. A small script, [`effects.js`](effects.js), adds the letter effects on top (see below); without it the page looks and works the same, just without the effects.
 
 **Keeping content and design apart keeps accessibility safe.** The design, the font and all the accessibility work live in `build.py`; the words live in `site.gmi`. Updating a link can't remove a focus outline or put the decoration back in front of a screen reader.
 
@@ -45,14 +45,14 @@ It could have been one hand-written `index.html`. It's two small files instead, 
 - Every decorative character is `aria-hidden`. Screen readers hear one heading, "Hanna Zoon", and then the links.
 - The links are real `<a>` elements sitting in the grid, in classic blue, turning purple once visited, with a visible focus outline.
 - No sideways scrolling, a minimum text size, and support for Windows high-contrast mode.
-- Nothing moves on the homepage, so there's nothing to switch off for people who prefer reduced motion.
+- On the homepage, the letters only move when you hover over them or press them, and never when the device asks for reduced motion. The effects only change decorative characters: links never move and are never covered. Sound is off until you turn it on.
 - The effects lab has an Animations on/off button, and starts with animations off when the device asks for reduced motion.
 
 ## Effects lab
 
 [hannazoon.com/lab](https://hannazoon.com/lab/) is a sketchbook of effects for the characters on the homepage, each tried on a single letter. Hover for a small effect; press and hold for a bigger one, which fades away when you let go. There's confetti, a letter that turns in 3D, and a 90s phone keypad you can play by typing.
 
-The homepage stays free of JavaScript; the lab is the only page that uses it.
+Five of the effects live on the homepage too, one per letter: H types a greeting (8, New text), A crumbles (10), N scatters and settles (20), Z throws confetti (25) and O turns in 3D (26). Hover for a small effect, press and hold for a bigger one. Turn on the speaker in the top right and type, or press a letter, to hear its keypad tone (23). The code is in [`effects.js`](effects.js).
 
 Effects 15 to 23 are inspired by Rick Rubin's [The Way of Code](https://www.thewayofcode.com/). Thank you to him for the inspiration.
 
@@ -109,6 +109,7 @@ A ` ```mosaic ` block sets the characters: `fill` (the letters, used in turn), `
 
 - `site.gmi`: the content
 - `build.py`: turns it into `index.html` (generated, so not kept in the repository)
+- `effects.js`: the letter effects and keypad sound on the homepage, added into the page by `build.py`
 - `lab.py`: builds the effects lab, `effects-lab.html`, published at `/lab/` (also generated)
 - `.github/workflows/deploy.yml`: builds and publishes on every push
 - `LICENSE`: the MIT licence for the code
@@ -117,6 +118,6 @@ A ` ```mosaic ` block sets the characters: `fill` (the letters, used in turn), `
 
 The code is under the [MIT licence](LICENSE): use, change and share it freely, keeping the copyright notice. The name and words on the site are Hanna Zoon's.
 
-The lab's effects 15 to 23 are original code written for the character grid, inspired by the themes of *The Way of Code*. No code or words are copied from it: its concept and words are © Rick Rubin, and its website and art © Anthropic.
+The lab's effects 15 to 23 (and their homepage versions in `effects.js`) are original code written for the character grid, inspired by the themes of *The Way of Code*. No code or words are copied from it: its concept and words are © Rick Rubin, and its website and art © Anthropic.
 
 Made by Hanna Zoon with Claude.
