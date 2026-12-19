@@ -50,13 +50,13 @@ It could have been one hand-written `index.html`. It's two small files instead, 
 
 ## Effects lab
 
-[hannazoon.com/lab](https://hannazoon.com/lab/) is a sketchbook of effects for the characters on the homepage, each tried on a single letter. Hover for a small effect; press and hold for a bigger one, which fades away when you let go. There's confetti, a letter that turns in 3D, and a 90s phone keypad you can play by typing.
+[hannazoon.com/lab](https://hannazoon.com/lab/) is a sketchbook of effects for the characters on the homepage, each tried on a single letter. Hover for a small effect; press and hold for a bigger one, which fades away when you let go. There's confetti, a letter that turns in 3D, one that spins like a centrifuge, and a 90s phone keypad you can play by typing.
 
-Five of the effects live on the homepage too, one per letter: H types a greeting (8, New text), A crumbles (10), N scatters and settles (20), Z throws confetti (25) and O turns in 3D (26). Hover for a small effect, press and hold for a bigger one. Turn on the speaker in the top right and type, or press a letter, to hear its keypad tone (23). The code is in [`effects.js`](effects.js).
+Five of the effects live on the homepage too, one per letter: H types a greeting (5, New text), A crumbles (7), N scatters and settles (11), Z throws confetti (14) and O turns in 3D (15). Hover for a small effect, press and hold for a bigger one. Turn on the speaker in the top right and type, or press a letter, to hear its keypad tone (1), the sound effect that works on all letters on top of their own effect. The code is in [`effects.js`](effects.js).
 
-Effects 15 to 23 are inspired by Rick Rubin's [The Way of Code](https://www.thewayofcode.com/). Thank you to him for the inspiration.
+Effects 1 and 9 to 12 are inspired by Rick Rubin's [The Way of Code](https://www.thewayofcode.com/). Thank you to him for the inspiration.
 
-**Make your own:** the lab is built by [`lab.py`](lab.py). Copy a `panel(...)` block, give it a new number, change a few values, add the number to the `SHOW` list, and run `python3 lab.py A` (any letter works). Then open `effects-lab.html` in a browser.
+**Make your own:** the lab is built by [`lab.py`](lab.py). Copy a `panel(...)` block, give it a free number from 1 to 26 (the free ones show as empty boxes), change a few values, and run `python3 lab.py A` (any letter works). Then open `effects-lab.html` in a browser. Pull requests with new effects are welcome, also ones written with an AI assistant: "Add your own effect" at the top of the lab explains how.
 
 ## How to update the site
 
@@ -118,6 +118,6 @@ A ` ```mosaic ` block sets the characters: `fill` (the letters, used in turn), `
 
 The code is under the [MIT licence](LICENSE): use, change and share it freely, keeping the copyright notice. The name and words on the site are Hanna Zoon's.
 
-The lab's effects 15 to 23 (and their homepage versions in `effects.js`) are original code written for the character grid, inspired by the themes of *The Way of Code*. No code or words are copied from it: its concept and words are © Rick Rubin, and its website and art © Anthropic.
+The lab's effects inspired by *The Way of Code* (each says so in its description, including some unpublished drafts in `lab.py`), and their homepage versions in `effects.js`, are original code written for the character grid, inspired by the themes of *The Way of Code*. No code or words are copied from it: its concept and words are © Rick Rubin, and its website and art © Anthropic.
 
 Made by Hanna Zoon with Claude.
