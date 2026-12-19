@@ -84,11 +84,11 @@ details ol{padding-left:1.4rem;margin:.5rem 0}details li{margin:.35rem 0}details
 <header id="top">
 <p class="nav"><a href="https://hannazoon.com/">hannazoon.com</a></p>
 <h1>Effects lab</h1>
-<p>Small experiments with the characters on my homepage, each tried on a single letter. Hover for a small effect. Press and hold for a bigger one, which fades away when you let go. On a touch screen, press and hold. Effect 1 is sound: turn on its speaker and type, and it plays along with all the others.</p>
-<p>Effects 1 and 9 to 12 are inspired by <a href="https://www.thewayofcode.com/">The Way of Code</a>, Rick Rubin's take on the Tao Te Ching, made with Anthropic and Claude, where every chapter comes with a small generative artwork. Thank you to Rick Rubin for the inspiration.</p>
+<p>Small experiments with the characters on my homepage, each tried on a single letter. Hover for a small effect. Press and hold for a bigger one, which fades away when you let go. On a touch screen, press and hold. First comes the sound layer, which isn't numbered: turn on its speaker and type, and it plays along with all the visual effects.</p>
+<p>The sound layer and effects 8 to 11 are inspired by <a href="https://www.thewayofcode.com/">The Way of Code</a>, Rick Rubin's take on the Tao Te Ching, made with Anthropic and Claude, where every chapter comes with a small generative artwork. Thank you to Rick Rubin for the inspiration.</p>
 <details id="contribute">
 <summary>Add your own effect</summary>
-<p>There's room for 26 effects, one for each letter of the alphabet, and the free numbers are waiting for yours. You don't need to write the code yourself: an AI assistant such as Claude can write it for you, and you send it in as a pull request on GitHub.</p>
+<p>There's room for 26 visual effects, one for each letter of the alphabet, the free numbers are waiting for yours. You don't need to write the code yourself: an AI assistant such as Claude can write it for you, and you send it in as a pull request on GitHub.</p>
 <ol>
 <li>Sign in to <a href="https://github.com/">GitHub</a> (a free account is enough), open the <a href="https://github.com/Hannazzzzz/hannazoon">source code</a> and click Fork to make your own copy.</li>
 <li>Give your AI assistant the file <code>lab.py</code>, which builds this page, and describe your idea, for example: <q>Add a new effect to lab.py with the first free number. On hover, the letter … When pressed and held, … Use the ctl helper and the existing colours, like the other panels.</q></li>
@@ -110,7 +110,8 @@ details ol{padding-left:1.4rem;margin:.5rem 0}details li{margin:.35rem 0}details
 </dialog>
 <script>
 const D = __DATA__;
-// The page shows effects 1 to SLOTS in number order; a free number gets an empty box asking for a contribution.
+// The page shows the sound layer ("sound", not numbered) first, then visual effects 1 to SLOTS in number order;
+// a free number gets an empty box asking for a contribution.
 // Drafts are numbered 0 and not shown: give one a free number to show it.
 const SLOTS = 26, FIGS = [];
 const CONTRIBUTE = "#contribute";
@@ -118,9 +119,9 @@ const POOL = "HANNAZOON#@%&*+=?";
 const rnd = s => s[Math.floor(Math.random() * s.length)];
 
 function panel(n, title, desc, fx) {
-  if (!(n >= 1 && n <= SLOTS) || FIGS[n]) return;
+  if (!(n === "sound" || n >= 1 && n <= SLOTS) || FIGS[n]) return;
   const fig = FIGS[n] = document.createElement("figure");
-  fig.innerHTML = `<figcaption><b>${n}</b>${title}<span>${desc}</span></figcaption>`;
+  fig.innerHTML = `<figcaption><b>${n === "sound" ? "Sound layer" : n}</b>${title}<span>${desc}</span></figcaption>`;
   const pre = document.createElement("pre");
   pre.setAttribute("aria-hidden", "true");
   const cells = [];
@@ -216,8 +217,8 @@ panel(0, "Spotlight", "Only the area around the pointer is lit.", P => {
   on(P, "pointerleave", P.reset);
 });
 
-// 2 Repel
-panel(2, "Repel", "Hover: characters move out of the pointer's way. Press and hold: a blast pushes everything out in coloured rings for as long as you hold; let go and it all springs back.", P => {
+// 1 Repel
+panel(1, "Repel", "Hover: characters move out of the pointer's way. Press and hold: a blast pushes everything out in coloured rings for as long as you hold; let go and it all springs back.", P => {
   P.pre.classList.add("free");
   ctl(P, (now, S) => {
     const hp = S.hp, pp = S.pp, A = S.amp;
@@ -251,8 +252,8 @@ panel(0, "Ripple", "Moving the pointer sends out rings.", P => {
     rings.push({...P.pos(e), t: now}); if (!running) loop(); });
 });
 
-// 3 Moving shadow
-panel(3, "Moving shadow", "Hover: the shadow falls away from the pointer, like a light source. Press and hold: a bright light throws a long rainbow shadow; let go and it shrinks back.", P => {
+// 2 Moving shadow
+panel(2, "Moving shadow", "Hover: the shadow falls away from the pointer, like a light source. Press and hold: a bright light throws a long rainbow shadow; let go and it shrinks back.", P => {
   const lit = (r, c) => r >= 0 && c >= 0 && r < D.rows && c < D.cols && P.cells[r][c].on;
   let light = null;
   ctl(P, (now, S) => {
@@ -271,8 +272,8 @@ panel(3, "Moving shadow", "Hover: the shadow falls away from the pointer, like a
     return S.amp > 0; }, () => { light = null; });
 });
 
-// 4 Drip
-panel(4, "Drip", "Hover: a few short drips, with drops falling. Press and hold: the letter melts in colour down to the floor; let go and it pulls itself back up.", P => {
+// 3 Drip
+panel(3, "Drip", "Hover: a few short drips, with drops falling. Press and hold: the letter melts in colour down to the floor; let go and it pulls itself back up.", P => {
   const edges = [];
   for (let c = 0; c < D.cols; c++) for (let r = 0; r < D.rows - 1; r++)
     if (P.cells[r][c].on && !P.cells[r + 1][c].on) { let to = r + 1; while (to < D.rows && !P.cells[to][c].on) to++;
@@ -299,8 +300,8 @@ panel(0, "Wave", "Rows sway sideways in a wave.", P => {
   on(P, "pointerleave", () => P.pre.classList.remove("waving"));
 });
 
-// 5 New text
-panel(5, "New text", "Hover: a hidden message shows through around the pointer. Press and hold: the whole letter retypes itself as a greeting in shifting colours; let go and it types itself back.", P => {
+// 4 New text
+panel(4, "New text", "Hover: a hidden message shows through around the pointer. Press and hold: the whole letter retypes itself as a greeting in shifting colours; let go and it types itself back.", P => {
   const WORDS = ["HELLO!", "HEJ!", "HI THERE!", "WELCOME!", "HOLA!", "BONJOUR!"], HID = "HELLO!", L = P.letter.length;
   let typed = 0, word = WORDS[0];
   ctl(P, (now, S) => {
@@ -313,8 +314,8 @@ panel(5, "New text", "Hover: a hidden message shows through around the pointer. 
     return typed > 0; }, () => { typed = 0; });
 });
 
-// 6 Glitch
-panel(6, "Glitch", "Hover: a few characters near the pointer flicker in colour. Press and hold: heavy glitch, with rows jumping and colours splitting; let go and it calms down.", P => {
+// 5 Glitch
+panel(5, "Glitch", "Hover: a few characters near the pointer flicker in colour. Press and hold: heavy glitch, with rows jumping and colours splitting; let go and it calms down.", P => {
   let last = 0;
   ctl(P, (now, S) => {
     if (now - last < 70) return true; last = now;
@@ -327,8 +328,8 @@ panel(6, "Glitch", "Hover: a few characters near the pointer flicker in colour. 
     return S.amp > 0; }, () => P.rows.forEach(row => row.style.transform = ""));
 });
 
-// 7 Crumble
-panel(7, "Crumble", "Hover: characters near the pointer come loose and wobble. Press and hold: the letter falls into a coloured pile that shimmers while you hold; let go and it builds itself up again.", P => {
+// 6 Crumble
+panel(6, "Crumble", "Hover: characters near the pointer come loose and wobble. Press and hold: the letter falls into a coloured pile that shimmers while you hold; let go and it builds itself up again.", P => {
   const cols = {};
   P.letter.forEach(x => (cols[x.c] = cols[x.c] || []).push(x));
   Object.values(cols).forEach(list => list.sort((a, b) => b.r - a.r)
@@ -379,8 +380,8 @@ panel(0, "Negative", "A wipe swaps letter and background.", P => {
   on(P, "pointerleave", () => { dir = -1; run(); });
 });
 
-// 8 Swirl
-panel(8, "Swirl", "Hover: a small whirlpool turns around the pointer. Press and hold: a big coloured whirlpool spins and pulls the letter in; let go and it calms down.", P => {
+// 7 Swirl
+panel(7, "Swirl", "Hover: a small whirlpool turns around the pointer. Press and hold: a big coloured whirlpool spins and pulls the letter in; let go and it calms down.", P => {
   const SW = ["-", "\\", "|", "/"];
   let cp = null;
   const swirl = (x, p, d, now, speed) => {
@@ -400,8 +401,8 @@ panel(8, "Swirl", "Hover: a small whirlpool turns around the pointer. Press and 
 });
 // ---- Inspired by The Way of Code (Rick Rubin, with Anthropic and Claude) ----
 
-// 9 Breathing (chapter 52)
-panel(9, "Breathing", "Hover: the background starts to breathe in and out from the centre, with colour around the pointer. Press and hold: deep breaths ripple out in colour for as long as you hold. Inspired by The Way of Code, chapter 52.", P => {
+// 8 Breathing (chapter 52)
+panel(8, "Breathing", "Hover: the background starts to breathe in and out from the centre, with colour around the pointer. Press and hold: deep breaths ripple out in colour for as long as you hold. Inspired by The Way of Code, chapter 52.", P => {
   const RAMP = [" ", ".", ":", "+"], cr = D.rows / 2, cc = D.cols / 2;
   const bg = P.all.filter(x => x.k === "f");
   bg.forEach(x => { x.h = hash(x.r, x.c); x.d = dist(x, {r: cr, c: cc}); });
@@ -443,8 +444,8 @@ panel(0, "Water around stones", "The background flows like a stream and parts ar
     set(x, ph < 0.6 ? x.wch : " ", ph < 0.3 ? "m" : "f"); }));
 });
 
-// 10 Ink drop
-panel(10, "Ink drop", "Hover: small ripples spread from the pointer. Press and hold: drops of coloured ink keep falling and stain the characters; let go and the stains fade.", P => {
+// 9 Ink drop
+panel(9, "Ink drop", "Hover: small ripples spread from the pointer. Press and hold: drops of coloured ink keep falling and stain the characters; let go and the stains fade.", P => {
   const drops = [], stain = P.all.map(() => null); let lastH = 0, lastP = 0, ink = 0;
   ctl(P, (now, S) => {
     if (S.hp && !S.held && now - lastH > 450) { lastH = now; drops.push({...S.hp, t: now, v: .006, life: 800, small: true}); }
@@ -493,8 +494,8 @@ panel(0, "Interference", "Waves spread from two points and overlap. Move the poi
     set(x, RAMP[i], i >= 5 ? "m" : "f"); }));
 });
 
-// 11 Scatter and settle (chapter 22)
-panel(11, "Scatter and settle", "Hover: characters scatter a little around the pointer and find their place again. Press and hold: the letter bursts apart into a coloured cloud for as long as you hold; let go and it slowly settles. Inspired by The Way of Code, chapter 22.", P => {
+// 10 Scatter and settle (chapter 22)
+panel(10, "Scatter and settle", "Hover: characters scatter a little around the pointer and find their place again. Press and hold: the letter bursts apart into a coloured cloud for as long as you hold; let go and it slowly settles. Inspired by The Way of Code, chapter 22.", P => {
   P.pre.classList.add("free");
   const CW = 7.2, RH = 12;                      // one character in pixels (12px text)
   P.letter.forEach(x => { x.ox = x.oy = x.vx = x.vy = 0; x.col = "i"; });
@@ -520,8 +521,8 @@ panel(11, "Scatter and settle", "Hover: characters scatter a little around the p
     return busy; }, () => P.letter.forEach(x => { x.ox = x.oy = x.vx = x.vy = 0; x.col = "i"; }));
 });
 
-// 12 Glow (chapter 75)
-panel(12, "Glow", "Hover: the characters, letter included, grow denser under the pointer and fade slowly behind it. Press and hold: a bloom of coloured light that grows while you hold and fades when you let go. Inspired by The Way of Code, chapter 75.", P => {
+// 11 Glow (chapter 75)
+panel(11, "Glow", "Hover: the characters, letter included, grow denser under the pointer and fade slowly behind it. Press and hold: a bloom of coloured light that grows while you hold and fades when you let go. Inspired by The Way of Code, chapter 75.", P => {
   P.pre.classList.add("fixed");
   const RAMP = ["·", "+", "*", "※", "◊", "○", "●"];
   P.all.forEach(x => { x.g = 0; x.ci = -1; x.h = hash(x.r, x.c); });
@@ -553,8 +554,8 @@ panel(0, "Bending rows", "Click to send a wave through the rows. They bend like 
   on(P, "pointerdown", e => { waves.push({...P.pos(e), t: performance.now()}); if (!running) loop(); });
 });
 
-// 1 Keypad (chapter 15)
-panel(1, "Keypad", "A secondary effect: sound only, so it works on all letters, on top of whatever effect each letter has. Turn on the speaker and type any letter: it plays the tone of its key on a 90s phone keypad, for as long as you hold it. Letters on the same key share a tone. You can also press and hold the letter. Try typing HANNAZOON. Inspired by The Way of Code, chapter 15.", P => {
+// Sound layer: Keypad (chapter 15). Not numbered: it plays on top of the visual effects.
+panel("sound", "Keypad", "A sound layer on top of the visual effects, not one of the numbered ones: sound only, so it works on all letters, whatever visual effect each letter has. Turn on the speaker and type any letter: it plays the tone of its key on a 90s phone keypad, for as long as you hold it. Letters on the same key share a tone. You can also press and hold the letter. Try typing HANNAZOON. Inspired by The Way of Code, chapter 15.", P => {
   // Sound: the standard phone keypad tones (DTMF). Letters sit on the keys as on a 90s phone (2 = ABC ... 9 = WXYZ),
   // so letters on the same key share a tone. Each key sounds two pitches at once, for as long as the key is held.
   const PAD = ["ABC", "DEF", "GHI", "JKL", "MNO", "PQRS", "TUV", "WXYZ"];
@@ -615,8 +616,8 @@ panel(1, "Keypad", "A secondary effect: sound only, so it works on all letters, 
   P.pre.addEventListener("contextmenu", e => e.preventDefault());
 });
 
-// 13 Patience
-panel(13, "Patience", "Hover: the letter hops gently. Press and hold: it jumps out and bounces off the bottom of the frame, again and again, leaving a trail of coloured copies like the cards at the end of a game of patience. Let go and the trail fades away.", P => {
+// 12 Patience
+panel(12, "Patience", "Hover: the letter hops gently. Press and hold: it jumps out and bounces off the bottom of the frame, again and again, leaving a trail of coloured copies like the cards at the end of a game of patience. Let go and the trail fades away.", P => {
   const bottom = Math.max(...P.letter.map(x => x.r));
   const isL = (r, c) => r >= 0 && c >= 0 && r < D.rows && c < D.cols && P.cells[r][c].on;
   P.letter.forEach(x => x.edge = !isL(x.r - 1, x.c) || !isL(x.r + 1, x.c) || !isL(x.r, x.c - 1) || !isL(x.r, x.c + 1));
@@ -654,8 +655,8 @@ panel(13, "Patience", "Hover: the letter hops gently. Press and hold: it jumps o
     return !!s || fade > 0; }, () => { s = null; fade = 0; trail.fill(null); });
 });
 
-// 14 Confetti
-panel(14, "Confetti", "Hover: a small spray of confetti from the pointer. Press and hold: a ridiculous amount of confetti, with a shockwave, for as long as you hold. Let go and it all falls away.", P => {
+// 13 Confetti
+panel(13, "Confetti", "Hover: a small spray of confetti from the pointer. Press and hold: a ridiculous amount of confetti, with a shockwave, for as long as you hold. Let go and it all falls away.", P => {
   const BITS = "*+x~o.,'`^%#@&=:;", parts = [], buf = P.all.map(() => null), MAX = 6000;
   const add = (n, r, c, spread, up, cap = MAX) => { for (let i = 0; i < n && parts.length < cap; i++) {
     const a = -Math.PI / 2 + (Math.random() - .5) * spread, v = up * (0.4 + Math.random() * 0.8);
@@ -680,8 +681,8 @@ panel(14, "Confetti", "Hover: a small spray of confetti from the pointer. Press 
     add(1500, p.r, p.c, 6.3, 1.2, MAX * 3); });
 });
 
-// 15 3D
-panel(15, "3D", "Hover: the letter tilts towards the pointer. Press and hold: it pops out of the page and keeps turning in 3D, with rainbow sides; let go and it turns back and settles.", P => {
+// 14 3D
+panel(14, "3D", "Hover: the letter tilts towards the pointer. Press and hold: it pops out of the page and keeps turning in 3D, with rainbow sides; let go and it turns back and settles.", P => {
   const W = D.charW, cr = D.rows / 2, cc = D.cols / 2, DEPTH = 2, F = 45;
   const pts = [];                                   // the letter as a solid block: front, sides and back
   P.letter.forEach(x => { for (let sy = 0; sy < 2; sy++) for (let sx = 0; sx < 2; sx++)
@@ -711,8 +712,8 @@ panel(15, "3D", "Hover: the letter tilts towards the pointer. Press and hold: it
     return true; }, () => { pop = spin = tx = ty = 0; });
 });
 
-// 16 Centrifuge
-panel(16, "Centrifuge", "Hover: the letter shakes, as if it can't wait to go. Click: it spins once around its centre. Press and hold: it spins faster and faster, and coloured letters are slung out like in a centrifuge. Let go and it slows down and comes to rest.", P => {
+// 15 Centrifuge
+panel(15, "Centrifuge", "Hover: the letter shakes, as if it can't wait to go. Click: it spins once around its centre. Press and hold: it spins faster and faster, and coloured letters are slung out like in a centrifuge. Let go and it slows down and comes to rest.", P => {
   P.pre.classList.add("free");
   const W = D.charW;                               // one character's width, in rows
   const rs = P.letter.map(x => x.r), cs = P.letter.map(x => x.c);
@@ -771,6 +772,7 @@ panel(16, "Centrifuge", "Hover: the letter shakes, as if it can't wait to go. Cl
 // Lay out the panels in number order, with an empty box for each free number.
 (function layout() {
   const grid = document.getElementById("grid"), first = FIGS.find(f => f);
+  if (FIGS.sound) grid.appendChild(FIGS.sound);
   for (let n = 1; n <= SLOTS; n++) {
     if (FIGS[n]) { grid.appendChild(FIGS[n]); continue; }
     const fig = document.createElement("figure");
