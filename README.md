@@ -50,13 +50,13 @@ It could have been one hand-written `index.html`. It's two small files instead, 
 
 ## Effects lab
 
-[hannazoon.com/lab](https://hannazoon.com/lab/) is a sketchbook of effects for the characters on the homepage, each tried on a single letter. Hover for a small effect; press and hold for a bigger one, which fades away when you let go. There's confetti, a letter that turns in 3D, one that spins like a centrifuge, and a 90s phone keypad you can play by typing.
+[hannazoon.com/lab](https://hannazoon.com/lab/) is a sketchbook of effects for the characters on the homepage, each on its own letter of the alphabet (effect 1 on A, effect 2 on B, and so on). Hover for a small effect; press and hold for a bigger one, which fades away when you let go. There's confetti, a letter that turns in 3D, one that spins like a centrifuge, and a 90s phone keypad you can play by typing.
 
-Five of the effects live on the homepage too, one per letter: H types a greeting (4, New text), A crumbles (6), N scatters and settles (10), Z throws confetti (13) and O turns in 3D (14). Hover for a small effect, press and hold for a bigger one. Turn on the speaker in the top right and type, or press a letter, to hear its keypad tone: the lab's sound layer, which isn't numbered and works on all letters on top of their own effect. The code is in [`effects.js`](effects.js).
+Five of the effects live on the homepage too, one per letter: H types a greeting (8, New text), A crumbles (1), N scatters and settles (14), Z throws confetti (26) and O turns in 3D (15): in the lab each is drawn on its own letter too. Hover for a small effect, press and hold for a bigger one. Turn on the speaker in the top right and type, or press a letter, to hear its keypad tone: the lab's sound layer, which isn't numbered and works on all letters on top of their own effect. The code is in [`effects.js`](effects.js).
 
-The sound layer and effects 8 to 11 are inspired by Rick Rubin's [The Way of Code](https://www.thewayofcode.com/). Thank you to him for the inspiration.
+The sound layer and effects 7, 9, 10 and 14 are inspired by Rick Rubin's [The Way of Code](https://www.thewayofcode.com/). Thank you to him for the inspiration.
 
-**Make your own:** the lab is built by [`lab.py`](lab.py). Copy a `panel(...)` block, give it a free number from 1 to 26 (the free ones show as empty boxes), change a few values, and run `python3 lab.py A` (any letter works). Then open `effects-lab.html` in a browser. Pull requests with new effects are welcome, also ones written with an AI assistant: "Add your own effect" at the top of the lab explains how.
+**Make your own:** the lab is built by [`lab.py`](lab.py). Copy a `panel(...)` block, give it a free number from 1 to 26 (the free ones show as empty boxes), change a few values, and run `python3 lab.py` (each effect is drawn on the letter matching its number; an optional letter argument sets the sound layer's letter). Then open `effects-lab.html` in a browser. Pull requests with new effects are welcome, also ones written with an AI assistant: "Add your own effect" at the top of the lab explains how.
 
 ## How to update the site
 
