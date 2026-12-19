@@ -156,9 +156,42 @@ def make_glyphs(wv=S_W, wh=S_W):
         return [rect(0, top, xc, wh), rect(0, bottom - wh, xc, wh),
                 ring(xc, top + r, r, [(270, 90)], wv, wh)]
 
+    def zig(xa, xb, xm, xc, xd, flip=False):
+        """W as one exact outline: strokes from the top corners xa and xd down to sharp points at xb and xc,
+        and two middle strokes meeting in a sharp point at xm on the top line. Every stroke is wv wide
+        on every row. flip=True turns it upside down for M."""
+        t = wv
+        def cut(l1, l2):                        # lines x = p + q y; their crossing point
+            (p1, q1), (p2, q2) = l1, l2
+            y = (p2 - p1) / (q1 - q2)
+            return (p1 + q1 * y, y)
+        o_in = (xa + t, xb - xa)                # inner edge of the left stroke
+        c_l = (xm, xb - t - xm)                 # left middle stroke, counter side
+        n_l = (xm + t, xb - xm - t)             # left middle stroke, notch side
+        c_r = (xm, xc + t - xm)
+        n_r = (xm - t, xc - xm + t)
+        o_r_in = (xd - t, xc - xd)
+        pts = [(xa, 0), (xa + t, 0), cut(o_in, c_l), (xm, 0), cut(c_r, o_r_in), (xd - t, 0), (xd, 0),
+               (xc, 1), cut(n_r, n_l), (xb, 1)]
+        if flip:
+            pts = [(x, 1 - y) for x, y in pts]
+        return poly(*pts)
+
+    def meet_v(w, yv):
+        """The V of a Y: arms from the top corners, wv wide on every row, meeting at (w / 2, yv)."""
+        return [hband((0, 0), (w / 2, yv), 1), hband((w / 2, yv), (w, 0), -1)], poly((0, 0), (w, 0), (w / 2, yv))
+
     def diag(x_top, x_bot, top, bot, thick):
         """Parallelogram from (x_top, top) to (x_bot, bot), thick wide horizontally."""
         return poly((x_top, top), (x_top + thick, top), (x_bot + thick, bot), (x_bot, bot))
+
+    # Y: the arms form a V whose counter ends where the stem starts (about half way down).
+    yw = 0.8; yv = 0.5 / (1 - 2 * wv / yw)
+    Y_v, Y_clip = meet_v(yw, yv)
+    # X: the strokes are less steep than A and V, so they get wider rows to look as thick across.
+    xw = 0.76; xt = wv * math.sin(math.atan2(1, 0.425)) / math.sin(math.atan2(1, xw))
+    # K: arm and leg meet in one point on the stem's right edge.
+    kw, kj = 0.68, 0.56
 
     return {
         "A": G(0.9, [hband((0, 1), (0.45, 0), 1), hband((0.45, 0), (0.9, 1), -1), rect(0, 0.64, 0.9, wh)],
@@ -172,26 +205,25 @@ def make_glyphs(wv=S_W, wh=S_W):
         "H": G(0.72, [rect(0, 0, wv, 1), rect(0.72 - wv, 0, wv, 1), rect(0, 0.5 - wh / 2, 0.72, wh)]),
         "I": G(S_W, [rect(0, 0, wv, 1)]),
         "J": G(0.48, [rect(0.48 - wv, 0, wv, 0.76), ring(0.24, 0.76, 0.24, [(0, 180)], wv, wh)]),
-        "K": G(0.68, [rect(0, 0, wv, 1), hseg((wv, 0.62), (0.7, -0.02)), hseg((0.3, 0.45), (0.72, 1.02))]),
+        "K": G(kw, [rect(0, 0, wv, 1), poly((0, kj), (kw - wv, 0), (kw, 0), (wv, kj)),
+                    poly((0, kj), (wv, kj), (kw, 1), (kw - wv, 1))]),
         "L": G(0.45, [rect(0, 0, wv, 1), rect(0, 1 - wh, 0.45, wh)]),
-        "M": G(1.05, [hband((0, 1), (0.2, 0), 1), hband((0.2, 0), (0.525, 1), -1),
-                      hband((0.525, 1), (0.85, 0), 1), hband((0.85, 0), (1.05, 1), -1)],
-               poly((0, 1), (0.2, 0), (0.525, 1), (0.85, 0), (1.05, 1))),
+        "M": G(1.05, [zig(0, 0.2, 0.525, 0.85, 1.05, flip=True)]),
         "N": G(0.75, [rect(0, 0, wv, 1), rect(0.75 - wv, 0, wv, 1), diag(0, 0.75 - wv, 0, 1, wv)]),
         "O": G(1.0, [ring(0.5, 0.5, 0.5, None, wv, wh)]),
         "P": G(0.58, [rect(0, 0, wv, 1)] + bowl(0, 0.58, 0.29)),
         "Q": G(1.0, [ring(0.5, 0.5, 0.5, None, wv, wh), hseg((0.6, 0.62), (1.0, 1.0))]),
-        "R": G(0.62, [rect(0, 0, wv, 1), hseg((0.28, 0.52), (0.66, 1.02))] + bowl(0, 0.58, 0.29)),
+        "R": G(0.62, [rect(0, 0, wv, 1), poly((0.24, 0.58 - wh), (0.24 + wv, 0.58 - wh), (0.62, 1), (0.62 - wv, 1))]
+               + bowl(0, 0.58, 0.29)),   # the leg starts at the bowl's bottom bar, so the counter keeps its size
         "S": G(0.56, [ring(0.27, 0.255, 0.255, [(95, 340)], wv, wh), ring(0.29, 0.735, 0.265, [(265, 155)], wv, wh)]),
         "T": G(0.64, [rect(0, 0, 0.64, wh), rect(0.32 - wv / 2, 0, wv, 1)]),
         "U": G(0.72, [rect(0, 0, wv, 0.64), rect(0.72 - wv, 0, wv, 0.64), ring(0.36, 0.64, 0.36, [(0, 180)], wv, wh)]),
         "V": G(0.85, [hband((0, 0), (0.425, 1), 1), hband((0.425, 1), (0.85, 0), -1)],
                poly((0, 0), (0.85, 0), (0.425, 1))),
-        "W": G(1.25, [hband((0, 0), (0.3, 1), 1), hband((0.3, 1), (0.625, 0), -1),
-                      hband((0.625, 0), (0.95, 1), 1), hband((0.95, 1), (1.25, 0), -1)],
-               poly((0, 0), (1.25, 0), (0.95, 1), (0.625, 0), (0.3, 1))),
-        "X": G(0.8, [hseg((0, 0), (0.8, 1)), hseg((0.8, 0), (0, 1))]),
-        "Y": G(0.8, [hseg((0, 0), (0.4, 0.55)), hseg((0.8, 0), (0.4, 0.55)), rect(0.4 - wv / 2, 0.5, wv, 0.5)]),
+        "W": G(1.25, [zig(0, 0.3, 0.625, 0.95, 1.25)]),
+        "X": G(xw, [hband((0, 0), (xw, 1), 1, xt, centred=True), hband((xw, 0), (0, 1), 1, xt, centred=True)],
+               rect(0, 0, xw, 1)),
+        "Y": G(yw, [lambda x, y: Y_clip(x, y) and any(f(x, y) for f in Y_v), rect(yw / 2 - wv / 2, 0.5, wv, 0.5)]),
         "Z": G(0.62, [rect(0, 0, 0.62, wh), rect(0, 1 - wh, 0.62, wh), diag(0.62 - wv, 0, wh, 1 - wh, wv)]),
     }
 
