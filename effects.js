@@ -1,9 +1,9 @@
 // Effects on the homepage mosaic, adapted from the effects lab (hannazoon.com/lab/, built by lab.py).
-// Each letter has its own effect: H New text (8), A Crumble (10), N Scatter and settle (20),
-// Z Confetti (25), O 3D (26). Hover with a mouse or pen for a small effect; press and hold
+// Each letter has its own effect: H New text (5), A Crumble (7), N Scatter and settle (11),
+// Z Confetti (14), O 3D (15). Hover with a mouse or pen for a small effect; press and hold
 // (touch too) for a bigger one, which fades away when you let go.
-// Keypad (23): with the speaker on, typing a letter, or pressing a letter in the mosaic, plays
-// the tone of its key on a 90s phone keypad. Effects 20 and 23 are inspired by Rick Rubin's
+// Keypad (1): with the speaker on, typing a letter, or pressing a letter in the mosaic, plays
+// the tone of its key on a 90s phone keypad. Effects 11 and 1 are inspired by Rick Rubin's
 // The Way of Code.
 //
 // The page works the same without this script. It only changes decorative characters: links
@@ -20,7 +20,7 @@ const dist = (x, p) => Math.hypot((x.c + .5 - p.c) * CW, x.r + .5 - p.r);
 const tex = x => ". "[(x.r + x.c) % 2];             // the dotted background under a letter cell
 const SHADOW = [[1, 1], [1, 2], [0, 1], [0, 2]];     // as SHADOW_OFFSETS in build.py
 
-// --- Sound: the keypad (23) --------------------------------------------------------------------
+// --- Sound: the keypad (1) ---------------------------------------------------------------------
 // The standard phone keypad tones (DTMF). Letters sit on the keys as on a 90s phone (2 = ABC ...
 // 9 = WXYZ), so letters on the same key share a tone. A tone lasts as long as the key is held.
 const PAD = ["ABC", "DEF", "GHI", "JKL", "MNO", "PQRS", "TUV", "WXYZ"];
@@ -177,7 +177,7 @@ window.addEventListener("blur", () => { [...holds.keys()].forEach(lift); for (co
 // hov = hover strength, held / pp = press and hold point, amp = hold strength (fades after release).
 const EFFECTS = {
 
-  // 8 New text
+  // 5 New text
   H(b) {
     const WORDS = ["HELLO!", "HEJ!", "HI THERE!", "WELCOME!", "HOLA!", "BONJOUR!"], HID = "HELLO!", L = b.cells.length;
     const rad = 3.2 * Math.max(b.sc, .7);
@@ -192,7 +192,7 @@ const EFFECTS = {
       return typed > 0; };
   },
 
-  // 10 Crumble: the pile lands on the letter's own bottom row
+  // 7 Crumble: the pile lands on the letter's own bottom row
   A(b, m) {
     const cols = {};
     b.cells.forEach(x => { x.mv = true; x.el.classList.add("mv"); (cols[x.c] = cols[x.c] || []).push(x); });
@@ -216,7 +216,7 @@ const EFFECTS = {
       return busy; };
   },
 
-  // 20 Scatter and settle (inspired by The Way of Code, chapter 22). Offsets in lab pixels (12px text).
+  // 11 Scatter and settle (inspired by The Way of Code, chapter 22). Offsets in lab pixels (12px text).
   N(b, m) {
     const CWp = 7.2, RH = 12, f0 = Math.max(b.sc, .6);
     b.cells.forEach(x => { x.mv = true; x.el.classList.add("mv"); x.ox = x.oy = x.vx = x.vy = 0; x.col = "i"; });
@@ -244,7 +244,7 @@ const EFFECTS = {
       return busy; };
   },
 
-  // 25 Confetti: cannons at the letter's lower corners; it flies over the whole mosaic, never over a link
+  // 14 Confetti: cannons at the letter's lower corners; it flies over the whole mosaic, never over a link
   Z(b, m) {
     const BITS = "*+x~o.,'`^%#@&=:;", parts = [], MAX = 6000;
     const add = (n, r, c, spread, up, cap = MAX) => { for (let i = 0; i < n && parts.length < cap; i++) {
@@ -269,7 +269,7 @@ const EFFECTS = {
       return parts.length > 0; };
   },
 
-  // 26 3D: the letter turns around its own centre and keeps its size. Its sides are in mixed colours,
+  // 15 3D: the letter turns around its own centre and keeps its size. Its sides are in mixed colours,
   // so a hover tilt shows a glimpse of them
   O(b, m) {
     const W = CW, cr = (b.r0 + b.r1) / 2, cc = (b.c0 + b.c1) / 2, hr = (b.r1 - b.r0) / 2, hc = (b.c1 - b.c0) / 2;
