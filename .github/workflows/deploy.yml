@@ -29,6 +29,8 @@ jobs:
           mkdir -p _site/lab
           cp index.html _site/
           cp effects-lab.html _site/lab/index.html
+          # unlisted page at /christmas, only if the file is there
+          if [ -f christmas.html ]; then mkdir -p _site/christmas && cp christmas.html _site/christmas/index.html; fi
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
