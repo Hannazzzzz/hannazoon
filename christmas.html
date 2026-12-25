@@ -24,7 +24,6 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset
 #merry{position:fixed;left:16px;right:16px;top:5vh;text-align:center;color:var(--snow);font-size:clamp(64px,11.5vw,168px);text-shadow:0 4px 30px rgba(19,31,66,.7);opacity:0;transform:translateY(24px) scale(.94);transition:opacity 1.4s,transform 1.6s cubic-bezier(.2,.8,.3,1);pointer-events:none}#merry.on{transform:none}
 @media(max-width:760px){#merry{top:9vh}}
 #again{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:var(--snow);color:var(--ink);opacity:0;pointer-events:none;transition:opacity .8s}#again.on{pointer-events:auto}
-#snd{position:fixed;right:16px;top:16px;min-height:44px;padding:8px 18px;background:var(--snow);color:var(--ink);font-size:18px}
 #mark{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:10px;margin:0;font-size:17px;line-height:1.2;color:var(--ink);opacity:.8;pointer-events:none;text-shadow:1px 0 var(--snow),-1px 0 var(--snow),0 1px var(--snow),0 -1px var(--snow),1px 1px var(--snow),-1px -1px var(--snow),1px -1px var(--snow),-1px 1px var(--snow)}
 .off{opacity:0!important;pointer-events:none}.on{opacity:1!important}
 @media(max-width:760px){#top,#info{grid-template-columns:minmax(0,1fr)}#art{height:56vh;min-height:320px;order:-1}#msg,#info,#ex{padding:26px 22px}#info{gap:20px}}
@@ -37,7 +36,6 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset
 <p id="mark">© hannazoon</p>
 <div id="intro"><h1>A winter<br>dance</h1><p id="how" aria-live="polite">Getting ready</p><noscript><p>To play, open this page in Chrome or Safari.</p></noscript></div>
 <p id="hint" aria-live="polite"></p>
-<button id="snd" class="off">Sound on</button>
 <h2 id="merry" aria-live="polite">Merry Christmas</h2><button id="again">Play again</button>
 <script>
 {
@@ -307,7 +305,7 @@ const drawGirl=(g,p,t)=>{
   drawArm(p.a1,p.a2,4,false);g.restore()};
 
 /* ---------- sound: everything is synthesised here and every tune is original ---------- */
-let A=null,mute=false,mas,rev,walkG,NZ,stepB;const mf=m=>440*2**((m-69)/12);
+let A=null,mas,rev,walkG,NZ,stepB;const mf=m=>440*2**((m-69)/12);
 const amp=(t,v,d,out,atk=.005)=>{const g=A.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+atk);g.gain.exponentialRampToValueAtTime(.0001,t+atk+d);g.connect(out);return g};
 const osc=(type,f,t,d,to)=>{const o=A.createOscillator();o.type=type;o.frequency.setValueAtTime(f,t);o.connect(to);o.start(t);o.stop(t+d+.1);return o};
 const filt=(type,f,q,to)=>{const b=A.createBiquadFilter();b.type=type;b.frequency.value=f;b.Q.value=q;b.connect(to);return b};
@@ -339,7 +337,7 @@ const TR=[
    const q=[c[0]+12,null,c[1]+12,c[2],null,c[0]+12,c[1]+12,c[2]+12][k];if(q!==null&&q!==undefined){keysT(q,t,.09,.32,o);keysT(q+12,t,.075,.3,o)}
    tune([[1,76,1],[2,77,1],[3,76,1],[4,72,2],[7,69,1],[9,74,1],[10,76,1],[11,74,1],[12,69,3],[17,71,1],[18,72,1],[19,71,1],[20,68,2],[23,64,1],[24,69,5],[49,76,1],[50,76,1],[52,79,1],[54,80,2],[57,81,6]],64,i,(m,d)=>{brass(m,t,d*s*.92,.075,o);brass(m-12,t,d*s*.9,.03,o)})}}];
 for(const t of TR)Object.assign(t,{g:null,n:0,nx:0,t0:0,on:false});
-const audio=()=>{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;A=new C();const cp=A.createDynamicsCompressor();cp.threshold.value=-14;cp.ratio.value=5;cp.connect(A.destination);mas=A.createGain();mas.gain.value=mute?0:.85;mas.connect(cp);NZ=A.createBuffer(1,A.sampleRate,A.sampleRate);{const q=NZ.getChannelData(0);for(let i=0;i<q.length;i++)q[i]=Math.random()*2-1}
+const audio=()=>{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;A=new C();const cp=A.createDynamicsCompressor();cp.threshold.value=-14;cp.ratio.value=5;cp.connect(A.destination);mas=A.createGain();mas.gain.value=.85;mas.connect(cp);NZ=A.createBuffer(1,A.sampleRate,A.sampleRate);{const q=NZ.getChannelData(0);for(let i=0;i<q.length;i++)q[i]=Math.random()*2-1}
   rev=A.createConvolver();const ir=A.createBuffer(2,A.sampleRate*2.2,A.sampleRate);for(let c=0;c<2;c++){const q=ir.getChannelData(c);for(let i=0;i<q.length;i++)q[i]=(Math.random()*2-1)*(1-i/q.length)**3}rev.buffer=ir;const wet=A.createGain();wet.gain.value=.25;rev.connect(wet).connect(mas);
   const bus=(w,v=0)=>{const g=A.createGain(),q=A.createGain();g.gain.value=v;q.gain.value=w;g.connect(mas);g.connect(q).connect(rev);return g};walkG=bus(1,.5);[1,.3,.45,.3,.3].forEach((w,i)=>TR[i].g=bus(w));
   const w=A.createBufferSource(),lp=filt('lowpass',420,.7,mas),wg=A.createGain(),lf=A.createOscillator(),lg=A.createGain();w.buffer=NZ;w.loop=true;wg.gain.value=.045;lf.frequency.value=.09;lg.gain.value=.022;lf.connect(lg).connect(wg.gain);w.connect(wg).connect(lp);w.start();lf.start();wk.nx=A.currentTime+.1};
@@ -511,19 +509,23 @@ const tick=ms=>{const now=ms/1000,dt=Math.min(.05,now-last||.016);last=now;if(!r
   const tgt=cl(F.s?DX-VW/2:G.x-VW*(VW<900?.42:.4),0,W-VW);cam=on?lerp(cam,tgt,1-Math.exp(-dt*(F.s?1.6:2.8))):0;
   ZM.x=DX-cam;ZM.z=lerp(ZM.z,fin?FZ():F.s>=2?(VW<700?1.12:1.28):1,1-Math.exp(-dt*1.1));
   sched(G.z,fin?1:F.s>=2?0:Math.max(G.m,G.d));draw(now,beat,o,u,fa);tell(now);if(!live){live=true;$('how').textContent=(touch?'Tap the screen':'Press the right arrow key')+' to begin.\nTurn your sound on.'}requestAnimationFrame(tick)};
-const begin=()=>{on=true;$('intro').classList.add('off');$('snd').classList.remove('off');if(!A)try{audio()}catch(e){A=null}},wake=()=>{if(A&&A.state!=='running'&&!document.hidden)A.resume()};
-const press=d=>{if(!live)return;if(!on)begin();wake();if(F.s===3){if(d>0&&last-F.r>.5)openGift()}else if(F.s===0){if(ST.s==='dance')ST.q=d;else go=d}};
+const begin=()=>{on=true;$('intro').classList.add('off')};
+// phones only let sound start when a finger lifts, and iPhones mute web sound on silent unless the page says it plays music
+let hush=null;const loud=()=>{const n=navigator;if(n.audioSession){try{n.audioSession.type='playback'}catch(e){}return}if(!/iP(hone|ad|od)/.test(n.userAgent)&&!(/Mac/.test(n.platform)&&n.maxTouchPoints>1))return;
+  if(!hush){const b=new Uint8Array(8044).fill(128),v=new DataView(b.buffer);[[0,0x52494646],[8,0x57415645],[12,0x666d7420],[36,0x64617461]].forEach(([o,x])=>v.setUint32(o,x));v.setUint32(4,8036,true);v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);v.setUint32(40,8000,true);let t='';for(const c of b)t+=String.fromCharCode(c);hush=new Audio('data:audio/wav;base64,'+btoa(t));hush.loop=true}
+  if(hush.paused)hush.play().catch(()=>{})};
+const wake=()=>{if(!on||document.hidden)return;loud();if(!A)try{audio()}catch(e){A=null}if(A&&A.state!=='running')A.resume().catch(()=>{})};
+const press=(d,touch)=>{if(!live)return;if(!on)begin();if(!touch)wake();if(F.s===3){if(d>0&&last-F.r>.5)openGift()}else if(F.s===0){if(ST.s==='dance')ST.q=d;else go=d}};
 const openGift=()=>{if(F.s!==3)return;F.s=4;F.t=last;cv.style.cursor='';sparkle()};
 const reset=()=>{on=false;start();$('intro').classList.remove('off');};
 const merry=()=>{say('merry',true);setTimeout(()=>say('again',true),3500)};$('again').onclick=()=>{say('merry',false);say('again',false);$('again').blur();reset()};
-$('snd').onclick=e=>{mute=!mute;e.target.textContent=mute?'Sound off':'Sound on';if(A)mas.gain.setTargetAtTime(mute?0:.85,A.currentTime,.05);e.target.blur()};
 addEventListener('keydown',e=>{const d=e.key==='ArrowRight'||e.key==='d'||e.key==='D'?1:e.key==='ArrowLeft'||e.key==='a'||e.key==='A'?-1:0;if(!d||e.metaKey||e.ctrlKey||e.altKey||$('card')?.classList.contains('on'))return;e.preventDefault();keys[e.key]=1;if(!e.repeat)press(d)});addEventListener('keyup',e=>{keys[e.key]=0;wake()});
 addEventListener('blur',()=>{for(const i in keys)keys[i]=0});
 // a tap or click: on the gift to open it, otherwise to the left or right of her
 const spotOf=e=>{const z=ZM.z,u=VW/innerWidth,x=(e.clientX*u+(z-1)*ZM.x)/z+cam,y=(e.clientY*u+(z-1)*(GY-120))/z;return[x,y]},onGift=e=>{const[x,y]=spotOf(e);return Math.abs(x-DX)<125&&y>460&&y<800};
-cv.addEventListener('pointerdown',e=>{if(F.s===3){if(onGift(e))openGift();return}press(!on||spotOf(e)[0]>=G.x?1:-1)});cv.addEventListener('pointermove',e=>{cv.style.cursor=F.s===3&&onGift(e)?'pointer':''});for(const n of['pointerup','touchend','click'])addEventListener(n,wake);
+cv.addEventListener('pointerdown',e=>{if(F.s===3){if(onGift(e))openGift();return}press(!on||spotOf(e)[0]>=G.x?1:-1,e.pointerType==='touch')});cv.addEventListener('pointermove',e=>{cv.style.cursor=F.s===3&&onGift(e)?'pointer':''});addEventListener('pointerup',e=>{if(e.pointerType!=='touch')wake()});for(const n of['touchend','click'])addEventListener(n,wake);
 cv.addEventListener('contextmenu',e=>e.preventDefault());
-document.addEventListener('visibilitychange',()=>{for(const i in keys)keys[i]=0;if(A)document.hidden?A.suspend():A.resume()});
+document.addEventListener('visibilitychange',()=>{for(const i in keys)keys[i]=0;if(document.hidden){A?.suspend();hush?.pause()}else wake()});
 {const n=document.createElement('canvas');n.width=n.height=240;const g=n.getContext('2d'),d=g.createImageData(240,240);for(let i=0;i<d.data.length;i+=4){const a=Math.random();d.data[i]=a<.5?70:255;d.data[i+1]=a<.5?52:246;d.data[i+2]=a<.5?60:230;d.data[i+3]=Math.random()*15}g.putImageData(d,0,0);$('paper').style.background=`url(${n.toDataURL()})`}
 start();window.scene={G,F,TR,ST,SN,PETS,go:x=>{G.x=x;cam=cl(x-VW*.4,0,W-VW)},peak:()=>{const a=A.createAnalyser();a.fftSize=8192;mas.connect(a);return a}};
 requestAnimationFrame(tick);
