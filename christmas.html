@@ -25,6 +25,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset
 @media(max-width:760px){#merry{top:9vh}}
 #again{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:var(--snow);color:var(--ink);opacity:0;pointer-events:none;transition:opacity .8s}#again.on{pointer-events:auto}
 #snd{position:fixed;right:16px;top:16px;min-height:44px;padding:8px 18px;background:var(--snow);color:var(--ink);font-size:18px}
+#mark{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:10px;margin:0;font-size:17px;line-height:1.2;color:var(--ink);opacity:.8;pointer-events:none;text-shadow:1px 0 var(--snow),-1px 0 var(--snow),0 1px var(--snow),0 -1px var(--snow),1px 1px var(--snow),-1px -1px var(--snow),1px -1px var(--snow),-1px 1px var(--snow)}
 .off{opacity:0!important;pointer-events:none}.on{opacity:1!important}
 @media(max-width:760px){#top,#info{grid-template-columns:minmax(0,1fr)}#art{height:56vh;min-height:320px;order:-1}#msg,#info,#ex{padding:26px 22px}#info{gap:20px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -33,6 +34,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset
 <body>
 <canvas id="c" role="img" aria-label="A dancer with black hair in a bun and a red dress, in a painted snowy world"></canvas>
 <div id="paper"></div>
+<p id="mark">© hannazoon</p>
 <div id="intro"><h1>A winter<br>dance</h1><p id="how" aria-live="polite">Getting ready</p><noscript><p>To play, open this page in Chrome or Safari.</p></noscript></div>
 <p id="hint" aria-live="polite"></p>
 <button id="snd" class="off">Sound on</button>
